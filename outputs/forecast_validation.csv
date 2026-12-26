@@ -1,0 +1,2 @@
+method,validation_mae,validation_rmse,residual_std,post_launch_days
+seasonal_naive_7d,17.90816326530612,24.358504360774646,34.48090519590882,56

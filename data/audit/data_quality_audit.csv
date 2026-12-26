@@ -1,0 +1,15 @@
+issue_name,rows_affected,detection_logic,cleaning_method,before_count,after_count,business_impact
+Test orders,917,is_test == true,Removed,340249,339332,Prevents synthetic test activity from affecting metrics
+Exact duplicate order rows,1133,pandas duplicated() across every order column,Removed subsequent exact row,339332,338205,Prevents duplicate GMV and order counts
+Inconsistent city spellings,0,City variants: Bombay/mumbai/Bangalore/BLR/Gurgaon/Hyd,"Mapped to canonical Bengaluru, Mumbai, Gurugram, Hyderabad",338205,338205,Required city ranking and allocation consistency
+Invalid order statuses,0,"Status outside DELIVERED, REFUNDED, CANCELLED",Rejected,338205,338205,Only recognized lifecycle states enter analysis
+Missing order IDs,0,order_id is null or blank,Rejected,338205,338205,Cannot reconcile refunds or deduplicate safely
+Mixed/incorrect timestamps,0,UTC/IST source parsing and format validation,Converted UTC legacy_pos timestamps to Asia/Kolkata; app values treated as IST,338205,338205,Ensures correct night/day classification
+Invalid monetary values,0,"Null values, negative non-refund GMV, positive refund GMV, negative discounts or fees",Rejected invalid records,338205,338205,Protects net GMV and margin calculations
+Duplicate refund rows,81,Multiple REFUNDED rows with the same refund order_id,Aggregated GMV once in refund table,10086,10005,Prevents double-counting partial or repeated refund records
+Cancelled orders excluded from delivered metrics,8725,Status == CANCELLED,Excluded from delivered order table; retained in rejected records,338205,329480,Cancelled transactions are not delivered revenue
+Refund negative rows reconciled,10086,Status == REFUNDED and order_id ends in -R,"Matched to original order ID and represented as refund_gmv, not delivered GMV",338205,328119,Avoids double counting refund amounts as original delivered transactions
+Duplicate/conflicting order IDs,2413,"Repeated order_id in delivered records, followed by canonical city/time fields",Kept first valid record and rejected subsequent duplicate ID,4826,316981,One transaction per order_id for GMV and counts
+Broken customer foreign keys,0,customer_id absent from customers.csv,Rejected,316981,316981,Prevents orphan customer records
+Broken store foreign keys,0,store_id absent from stores.csv,Rejected,316981,316981,Protects store and cost calendar joins
+Broken rider foreign keys,0,rider_id absent from riders.csv,Rejected,316981,316981,Protects rider cost joins
